@@ -1,0 +1,204 @@
+erDiagram
+
+TENANTS {
+  uuid id
+  string name
+  string status
+  timestamp created_at
+}
+
+USERS {
+  uuid id
+  uuid tenant_id
+  string email
+  string password_hash
+  string status
+  timestamp created_at
+}
+
+ROLES {
+  int id
+  string name
+}
+
+USER_ROLES {
+  uuid user_id
+  int role_id
+}
+
+PRODUCTS {
+  uuid id
+  uuid tenant_id
+  string title
+  text description
+  string brand
+  string status
+  timestamp created_at
+}
+
+PRODUCT_OPTIONS {
+  uuid id
+  uuid product_id
+  string name
+}
+
+PRODUCT_OPTION_VALUES {
+  uuid id
+  uuid option_id
+  string value
+}
+
+PRODUCT_VARIANTS {
+  uuid id
+  uuid product_id
+  string sku
+  string barcode
+  float weight
+  string status
+}
+
+VARIANT_OPTION_VALUES {
+  uuid variant_id
+  uuid option_value_id
+}
+
+VARIANT_PRICES {
+  uuid variant_id
+  string currency
+  decimal price
+  decimal compare_at_price
+}
+
+WAREHOUSES {
+  uuid id
+  uuid tenant_id
+  string name
+  string location
+}
+
+INVENTORY {
+  uuid variant_id
+  uuid warehouse_id
+  int available_quantity
+  int reserved_quantity
+}
+
+INVENTORY_TRANSACTIONS {
+  uuid id
+  uuid variant_id
+  uuid warehouse_id
+  string type
+  int quantity
+  uuid reference_id
+  timestamp created_at
+}
+
+CARTS {
+  uuid id
+  uuid tenant_id
+  uuid user_id
+  timestamp created_at
+}
+
+CART_ITEMS {
+  uuid cart_id
+  uuid variant_id
+  int quantity
+}
+
+ORDERS {
+  uuid id
+  uuid tenant_id
+  uuid user_id
+  string status
+  decimal total_price
+  timestamp created_at
+}
+
+ORDER_ITEMS {
+  uuid order_id
+  uuid variant_id
+  int quantity
+  decimal price
+}
+
+ORDER_FULFILLMENTS {
+  uuid id
+  uuid order_id
+  uuid warehouse_id
+  string status
+}
+
+PROMOTIONS {
+  uuid id
+  uuid tenant_id
+  string code
+  string discount_type
+  decimal discount_value
+  int usage_limit
+  timestamp starts_at
+  timestamp ends_at
+}
+
+PROMOTION_USAGE {
+  uuid promotion_id
+  uuid user_id
+  uuid order_id
+  timestamp used_at
+}
+
+PRICE_RULES {
+  uuid id
+  uuid tenant_id
+  string name
+  string rule_type
+  decimal value
+  timestamp starts_at
+  timestamp ends_at
+}
+
+PRICE_RULE_TARGETS {
+  uuid rule_id
+  uuid product_id
+  uuid variant_id
+}
+
+TENANTS ||--o{ USERS : has
+USERS ||--o{ USER_ROLES : assigned
+ROLES ||--o{ USER_ROLES : contains
+
+TENANTS ||--o{ PRODUCTS : owns
+PRODUCTS ||--o{ PRODUCT_OPTIONS : has
+PRODUCT_OPTIONS ||--o{ PRODUCT_OPTION_VALUES : contains
+
+PRODUCTS ||--o{ PRODUCT_VARIANTS : generates
+PRODUCT_VARIANTS ||--o{ VARIANT_OPTION_VALUES : maps
+PRODUCT_OPTION_VALUES ||--o{ VARIANT_OPTION_VALUES : used_by
+
+PRODUCT_VARIANTS ||--o{ VARIANT_PRICES : priced_by
+
+TENANTS ||--o{ WAREHOUSES : owns
+PRODUCT_VARIANTS ||--o{ INVENTORY : stocked
+WAREHOUSES ||--o{ INVENTORY : contains
+
+PRODUCT_VARIANTS ||--o{ INVENTORY_TRANSACTIONS : logged
+WAREHOUSES ||--o{ INVENTORY_TRANSACTIONS : affects
+
+USERS ||--o{ CARTS : owns
+CARTS ||--o{ CART_ITEMS : contains
+PRODUCT_VARIANTS ||--o{ CART_ITEMS : added
+
+USERS ||--o{ ORDERS : places
+ORDERS ||--o{ ORDER_ITEMS : contains
+PRODUCT_VARIANTS ||--o{ ORDER_ITEMS : purchased
+
+ORDERS ||--o{ ORDER_FULFILLMENTS : fulfilled_by
+WAREHOUSES ||--o{ ORDER_FULFILLMENTS : ships
+
+TENANTS ||--o{ PROMOTIONS : owns
+PROMOTIONS ||--o{ PROMOTION_USAGE : tracked
+
+TENANTS ||--o{ PRICE_RULES : defines
+PRICE_RULES ||--o{ PRICE_RULE_TARGETS : targets
+PRODUCTS ||--o{ PRICE_RULE_TARGETS : applies
+PRODUCT_VARIANTS ||--o{ PRICE_RULE_TARGETS : applies
